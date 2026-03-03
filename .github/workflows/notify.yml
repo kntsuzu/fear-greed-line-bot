@@ -1,0 +1,28 @@
+name: Fear & Greed Index LINE通知
+
+on:
+  schedule:
+    # 毎日 UTC 22:00 = JST 07:00 に実行
+    - cron: "0 22 * * *"
+  workflow_dispatch: # 手動実行用
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python をセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 依存パッケージをインストール
+        run: pip install -r requirements.txt
+
+      - name: Fear & Greed 指数を取得して LINE に通知
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: python notify_fear_greed.py
